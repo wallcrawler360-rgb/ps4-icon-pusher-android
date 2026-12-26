@@ -1,6 +1,8 @@
 package com.ps4.iconpusher;
 
 import android.content.ContentResolver;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -11,6 +13,10 @@ import org.apache.commons.net.ftp.FTPFile;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -19,10 +25,69 @@ public class Ps4FtpBridge {
     private final MainActivity activity;
     private final WebView webView;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private volatile Uri pickedImageUri;
 
     public Ps4FtpBridge(MainActivity activity, WebView webView) {
         this.activity = activity;
         this.webView = webView;
+    }
+
+    @JavascriptInterface
+    public void pickImage() {
+        activity.runOnUiThread(activity::openImagePicker);
+    }
+
+    public void handlePickedImage(Uri uri) {
+        if (uri == null) {
+            sendToJsError("pickImage", "No image selected");
+            return;
+        }
+        pickedImageUri = uri;
+        io.execute(() -> {
+            try {
+                ContentResolver resolver = activity.getContentResolver();
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inJustDecodeBounds = true;
+                try (InputStream boundsIn = resolver.openInputStream(uri)) {
+                    if (boundsIn != null) {
+                        BitmapFactory.decodeStream(boundsIn, null, opts);
+                    }
+                }
+
+                Bitmap bitmap;
+                try (InputStream rawIn = resolver.openInputStream(uri)) {
+                    bitmap = BitmapFactory.decodeStream(rawIn);
+                }
+                if (bitmap == null) {
+                    sendToJsError("pickImage", "Could not decode image");
+                    return;
+                }
+
+                ByteArrayOutputStream pngOut = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, pngOut);
+                byte[] pngBytes = pngOut.toByteArray();
+
+                File cachePng = new File(activity.getCacheDir(), "converted_icon0.png");
+                try (FileOutputStream fos = new FileOutputStream(cachePng)) {
+                    fos.write(pngBytes);
+                }
+
+                int w = opts.outWidth > 0 ? opts.outWidth : bitmap.getWidth();
+                int h = opts.outHeight > 0 ? opts.outHeight : bitmap.getHeight();
+                boolean is512 = (w == 512 && h == 512);
+
+                JSONObject info = new JSONObject();
+                info.put("width", w);
+                info.put("height", h);
+                info.put("is512", is512);
+                info.put("pngBytes", pngBytes.length);
+                info.put("uri", uri.toString());
+
+                sendToJs("onImageReady", info.toString(), is512 ? "512x512 PNG ready" : "Converted to PNG (NOT 512x512)");
+            } catch (Exception e) {
+                sendToJsError("pickImage", e.getMessage());
+            }
+        });
     }
 
     @JavascriptInterface
@@ -56,27 +121,42 @@ public class Ps4FtpBridge {
     }
 
     @JavascriptInterface
-    public void uploadIcon(String host, int port, String remotePath, String uriString) {
+    public void uploadIcon(String host, int port, String remotePath, String ignoredUri) {
         io.execute(() -> {
             FTPClient ftp = new FTPClient();
             try {
-                Uri uri = Uri.parse(uriString);
-                ContentResolver resolver = activity.getContentResolver();
-                try (InputStream in = resolver.openInputStream(uri)) {
-                    if (in == null) {
-                        sendToJsError("uploadIcon", "Could not open selected PNG");
+                File cachePng = new File(activity.getCacheDir(), "converted_icon0.png");
+                InputStream in;
+                if (cachePng.exists() && cachePng.length() > 0) {
+                    in = new java.io.FileInputStream(cachePng);
+                } else if (pickedImageUri != null) {
+                    Bitmap bitmap;
+                    try (InputStream rawIn = activity.getContentResolver().openInputStream(pickedImageUri)) {
+                        bitmap = BitmapFactory.decodeStream(rawIn);
+                    }
+                    if (bitmap == null) {
+                        sendToJsError("uploadIcon", "Could not read selected image");
                         return;
                     }
+                    ByteArrayOutputStream pngOut = new ByteArrayOutputStream();
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, pngOut);
+                    in = new ByteArrayInputStream(pngOut.toByteArray());
+                } else {
+                    sendToJsError("uploadIcon", "Pick an image first");
+                    return;
+                }
+
+                try (InputStream uploadStream = in) {
                     ftp.setConnectTimeout(6000);
                     ftp.connect(host.trim(), port);
                     ftp.login("anonymous", "");
                     ftp.enterLocalPassiveMode();
                     ftp.setFileType(FTP.BINARY_FILE_TYPE);
 
-                    boolean ok = ftp.storeFile(remotePath, in);
+                    boolean ok = ftp.storeFile(remotePath, uploadStream);
                     ftp.logout();
                     if (ok) {
-                        sendToJs("onFtpUploadDone", remotePath, "Uploaded");
+                        sendToJs("onFtpUploadDone", remotePath, "Uploaded PNG");
                     } else {
                         sendToJsError("uploadIcon", ftp.getReplyString());
                     }
