@@ -6,9 +6,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ps4-icon-pusher-android
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -25,4 +22,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ps4-icon-pusher-apk
-          path: ps4-icon-pusher-android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
