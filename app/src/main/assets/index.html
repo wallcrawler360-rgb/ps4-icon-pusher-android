@@ -15,6 +15,9 @@
     .entry { padding: 8px; border-bottom: 1px solid #26262e; cursor: pointer; }
     .entry:last-child { border-bottom: none; }
     .dir { color: #63b3ed; font-weight: bold; }
+    #imgInfo { background: #18181d; border: 1px solid #2d2d36; padding: 10px; border-radius: 6px; margin: 6px 0; font-size: 14px; }
+    .ok { color: #68d391; font-weight: bold; }
+    .warn { color: #f6ad55; font-weight: bold; }
     #status { background: #18181d; padding: 10px; border-radius: 6px; white-space: pre-wrap; margin-top: 10px; font-family: monospace; font-size: 13px; }
   </style>
 </head>
@@ -36,10 +39,10 @@
   <div id="browser">Not connected yet.</div>
 
   <label style="margin-top:10px; display:block;">Target folder on PS4</label>
-  <input id="remoteDir" value="/user/appmeta" />
+  <input id="remoteDir" value="/user/appmeta/CUSA00051" />
 
-  <label>Select PNG Icon (icon0.png)</label>
-  <input id="fileInput" type="file" accept="image/png" />
+  <button onclick="pickImage()">Select Image (Any Format -> PNG)</button>
+  <div id="imgInfo">No image selected yet.</div>
 
   <button onclick="pushIcon()">Push icon0.png to PS4</button>
 
@@ -47,8 +50,10 @@
 
   <script>
     let currentPath = '/';
+    let hasImage = false;
     const statusEl = document.getElementById('status');
     const browserEl = document.getElementById('browser');
+    const imgInfoEl = document.getElementById('imgInfo');
 
     function log(msg) {
       statusEl.textContent = msg;
@@ -80,11 +85,18 @@
       browse('/' + parts.join('/'));
     }
 
+    function pickImage() {
+      if (!window.AndroidFtp || !window.AndroidFtp.pickImage) {
+        log('Image picker bridge missing.');
+        return;
+      }
+      log('Opening image picker...');
+      window.AndroidFtp.pickImage();
+    }
+
     function pushIcon() {
-      const input = document.getElementById('fileInput');
-      const file = input.files && input.files[0];
-      if (!file) {
-        log('Pick a PNG file first.');
+      if (!hasImage) {
+        log('Select an image first.');
         return;
       }
       if (!window.AndroidFtp) {
@@ -94,10 +106,22 @@
       const { host, port } = getConn();
       const dir = document.getElementById('remoteDir').value.replace(/\/+$/, '') || '/';
       const remotePath = dir + '/icon0.png';
-      log('Uploading to ' + remotePath + ' ...');
-      // Note: WebView file chooser supplies a content URI via activity result; if name-only, adjust bridge if needed.
-      window.AndroidFtp.uploadIcon(host, port, remotePath, input.value);
+      log('Uploading PNG to ' + remotePath + ' ...');
+      window.AndroidFtp.uploadIcon(host, port, remotePath, '');
     }
+
+    window.onImageReady = function(jsonStr, summary) {
+      let info = {};
+      try { info = JSON.parse(jsonStr); } catch (e) {}
+      hasImage = true;
+      const badgeClass = info.is512 ? 'ok' : 'warn';
+      const sizeText = info.is512 ? '512x512 (Exact PS4 size)' : 'NOT 512x512 (Converted to PNG anyway)';
+      imgInfoEl.innerHTML =
+        'Dimensions: <b>' + (info.width || '?') + 'x' + (info.height || '?') + '</b><br>' +
+        'Status: <span class="' + badgeClass + '">' + sizeText + '</span><br>' +
+        'PNG cache size: ' + (info.pngBytes || 0) + ' bytes';
+      log(summary || 'PNG ready.');
+    };
 
     window.onFtpList = function(path, jsonStr) {
       currentPath = path;
