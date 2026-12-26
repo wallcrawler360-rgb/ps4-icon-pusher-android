@@ -24,6 +24,8 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
 
+        webView.addJavascriptInterface(new Ps4FtpBridge(this, webView), "AndroidFtp");
+
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
