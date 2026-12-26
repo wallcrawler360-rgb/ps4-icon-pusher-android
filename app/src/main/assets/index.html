@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PS4 Icon Pusher</title>
+  <style>
+    body { font-family: sans-serif; background: #111; color: #eee; padding: 16px; }
+    label { display: block; margin-top: 12px; font-size: 14px; }
+    input, button { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; }
+    button { background: #2d6cdf; color: #fff; border: 0; font-weight: bold; }
+    pre { background: #1c1c1c; padding: 10px; white-space: pre-wrap; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <h2>PS4 Icon Pusher</h2>
+  <label>PS4 IP (FTP / payload host)
+    <input id="ps4Ip" type="text" placeholder="192.168.1.50" />
+  </label>
+  <label>Port
+    <input id="ps4Port" type="number" value="2121" />
+  </label>
+  <label>Select PNG Icon (icon0.png)
+    <input id="iconFile" type="file" accept="image/png" />
+  </label>
+  <button id="saveBtn" type="button">Save Settings Locally</button>
+  <pre id="status">Ready.</pre>
+  <script>
+    const ipEl = document.getElementById("ps4Ip");
+    const portEl = document.getElementById("ps4Port");
+    const fileEl = document.getElementById("iconFile");
+    const statusEl = document.getElementById("status");
+    ipEl.value = localStorage.getItem("ps4_ip") || "";
+    portEl.value = localStorage.getItem("ps4_port") || "2121";
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      localStorage.setItem("ps4_ip", ipEl.value.trim());
+      localStorage.setItem("ps4_port", portEl.value.trim() || "2121");
+      const file = fileEl.files[0];
+      statusEl.textContent = "Saved IP " + ipEl.value.trim() + ":" + portEl.value.trim() +
+        (file ? "\nSelected: " + file.name + " (" + file.size + " bytes)" : "\nNo PNG selected yet.");
+    });
+  </script>
+</body>
+</html>
