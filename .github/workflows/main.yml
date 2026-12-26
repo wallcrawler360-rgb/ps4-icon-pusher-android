@@ -6,15 +6,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Accept SDK licenses & build APK
+        run: |
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ps4-icon-pusher-apk
