@@ -5,40 +5,139 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PS4 Icon Pusher</title>
   <style>
-    body { font-family: sans-serif; background: #111; color: #eee; padding: 16px; }
-    label { display: block; margin-top: 12px; font-size: 14px; }
-    input, button { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; }
-    button { background: #2d6cdf; color: #fff; border: 0; font-weight: bold; }
-    pre { background: #1c1c1c; padding: 10px; white-space: pre-wrap; margin-top: 14px; }
+    body { font-family: sans-serif; background: #121214; color: #f2f2f5; margin: 16px; }
+    input, button { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #333; }
+    input { background: #1e1e24; color: #fff; }
+    button { background: #2b6cb0; color: #fff; border: none; font-weight: bold; }
+    .row { display: flex; gap: 8px; }
+    .row button { width: auto; padding: 8px 12px; }
+    #browser { background: #18181d; border: 1px solid #2d2d36; border-radius: 6px; padding: 8px; max-height: 260px; overflow-y: auto; }
+    .entry { padding: 8px; border-bottom: 1px solid #26262e; cursor: pointer; }
+    .entry:last-child { border-bottom: none; }
+    .dir { color: #63b3ed; font-weight: bold; }
+    #status { background: #18181d; padding: 10px; border-radius: 6px; white-space: pre-wrap; margin-top: 10px; font-family: monospace; font-size: 13px; }
   </style>
 </head>
 <body>
   <h2>PS4 Icon Pusher</h2>
-  <label>PS4 IP (FTP / payload host)
-    <input id="ps4Ip" type="text" placeholder="192.168.1.50" />
-  </label>
-  <label>Port
-    <input id="ps4Port" type="number" value="2121" />
-  </label>
-  <label>Select PNG Icon (icon0.png)
-    <input id="iconFile" type="file" accept="image/png" />
-  </label>
-  <button id="saveBtn" type="button">Save Settings Locally</button>
-  <pre id="status">Ready.</pre>
+
+  <label>PS4 IP (FTP)</label>
+  <input id="ip" value="192.168.1.10" />
+
+  <label>Port</label>
+  <input id="port" value="2121" />
+
+  <div class="row">
+    <button onclick="browse('/')">Browse /</button>
+    <button onclick="browse('/user/appmeta')">appmeta</button>
+    <button onclick="goUp()">Up</button>
+  </div>
+
+  <div id="browser">Not connected yet.</div>
+
+  <label style="margin-top:10px; display:block;">Target folder on PS4</label>
+  <input id="remoteDir" value="/user/appmeta" />
+
+  <label>Select PNG Icon (icon0.png)</label>
+  <input id="fileInput" type="file" accept="image/png" />
+
+  <button onclick="pushIcon()">Push icon0.png to PS4</button>
+
+  <div id="status">Ready.</div>
+
   <script>
-    const ipEl = document.getElementById("ps4Ip");
-    const portEl = document.getElementById("ps4Port");
-    const fileEl = document.getElementById("iconFile");
-    const statusEl = document.getElementById("status");
-    ipEl.value = localStorage.getItem("ps4_ip") || "";
-    portEl.value = localStorage.getItem("ps4_port") || "2121";
-    document.getElementById("saveBtn").addEventListener("click", () => {
-      localStorage.setItem("ps4_ip", ipEl.value.trim());
-      localStorage.setItem("ps4_port", portEl.value.trim() || "2121");
-      const file = fileEl.files[0];
-      statusEl.textContent = "Saved IP " + ipEl.value.trim() + ":" + portEl.value.trim() +
-        (file ? "\nSelected: " + file.name + " (" + file.size + " bytes)" : "\nNo PNG selected yet.");
-    });
+    let currentPath = '/';
+    const statusEl = document.getElementById('status');
+    const browserEl = document.getElementById('browser');
+
+    function log(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function getConn() {
+      return {
+        host: document.getElementById('ip').value.trim(),
+        port: parseInt(document.getElementById('port').value.trim(), 10) || 2121
+      };
+    }
+
+    function browse(path) {
+      if (!window.AndroidFtp) {
+        log('AndroidFtp bridge missing.');
+        return;
+      }
+      currentPath = path || '/';
+      document.getElementById('remoteDir').value = currentPath;
+      log('Listing ' + currentPath + ' ...');
+      const { host, port } = getConn();
+      window.AndroidFtp.listDir(host, port, currentPath);
+    }
+
+    function goUp() {
+      if (currentPath === '/' || !currentPath) return browse('/');
+      const parts = currentPath.split('/').filter(Boolean);
+      parts.pop();
+      browse('/' + parts.join('/'));
+    }
+
+    function pushIcon() {
+      const input = document.getElementById('fileInput');
+      const file = input.files && input.files[0];
+      if (!file) {
+        log('Pick a PNG file first.');
+        return;
+      }
+      if (!window.AndroidFtp) {
+        log('AndroidFtp bridge missing.');
+        return;
+      }
+      const { host, port } = getConn();
+      const dir = document.getElementById('remoteDir').value.replace(/\/+$/, '') || '/';
+      const remotePath = dir + '/icon0.png';
+      log('Uploading to ' + remotePath + ' ...');
+      // Note: WebView file chooser supplies a content URI via activity result; if name-only, adjust bridge if needed.
+      window.AndroidFtp.uploadIcon(host, port, remotePath, input.value);
+    }
+
+    window.onFtpList = function(path, jsonStr) {
+      currentPath = path;
+      document.getElementById('remoteDir').value = path;
+      let items = [];
+      try { items = JSON.parse(jsonStr); } catch (e) {}
+      items.sort((a, b) => (b.isDir - a.isDir) || a.name.localeCompare(b.name));
+
+      browserEl.innerHTML = '';
+      if (!items.length) {
+        browserEl.textContent = '(empty folder)';
+        log('Listed ' + path + ' (0 items)');
+        return;
+      }
+      items.forEach(item => {
+        if (item.name === '.' || item.name === '..') return;
+        const div = document.createElement('div');
+        div.className = 'entry' + (item.isDir ? ' dir' : '');
+        div.textContent = (item.isDir ? '[DIR] ' : '') + item.name;
+        div.onclick = () => {
+          const next = (path === '/' ? '' : path) + '/' + item.name;
+          if (item.isDir) {
+            browse(next);
+          } else {
+            document.getElementById('remoteDir').value = path;
+            log('Selected folder: ' + path + ' (file: ' + item.name + ')');
+          }
+        };
+        browserEl.appendChild(div);
+      });
+      log('Listed ' + path);
+    };
+
+    window.onFtpUploadDone = function(remotePath, msg) {
+      log(msg + ': ' + remotePath);
+    };
+
+    window.onFtpError = function(fn, msg) {
+      log('Error in ' + fn + ': ' + msg);
+    };
   </script>
 </body>
 </html>
