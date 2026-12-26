@@ -1,0 +1,2 @@
+rootProject.name = 'ps4-icon-pusher-android'
+include ':app'
