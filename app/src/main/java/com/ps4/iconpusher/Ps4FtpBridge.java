@@ -4,6 +4,7 @@ import android.content.ContentResolver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -16,12 +17,15 @@ import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class Ps4FtpBridge {
+    private static final int MAX_THUMB_BYTES = 2 * 1024 * 1024;
+
     private final MainActivity activity;
     private final WebView webView;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -76,12 +80,21 @@ public class Ps4FtpBridge {
                 int h = opts.outHeight > 0 ? opts.outHeight : bitmap.getHeight();
                 boolean is512 = (w == 512 && h == 512);
 
+                // Downscale only for the UI preview data URL so evaluateJavascript stays snappy.
+                Bitmap previewBmp = bitmap;
+                if (bitmap.getWidth() > 256 || bitmap.getHeight() > 256) {
+                    previewBmp = Bitmap.createScaledBitmap(bitmap, 256, 256, true);
+                }
+                ByteArrayOutputStream prevOut = new ByteArrayOutputStream();
+                previewBmp.compress(Bitmap.CompressFormat.PNG, 85, prevOut);
+                String previewBase64 = Base64.encodeToString(prevOut.toByteArray(), Base64.NO_WRAP);
+
                 JSONObject info = new JSONObject();
                 info.put("width", w);
                 info.put("height", h);
                 info.put("is512", is512);
                 info.put("pngBytes", pngBytes.length);
-                info.put("uri", uri.toString());
+                info.put("previewDataUrl", "data:image/png;base64," + previewBase64);
 
                 sendToJs("onImageReady", info.toString(), is512 ? "512x512 PNG ready" : "Converted to PNG (NOT 512x512)");
             } catch (Exception e) {
@@ -121,6 +134,51 @@ public class Ps4FtpBridge {
     }
 
     @JavascriptInterface
+    public void fetchIconBase64(String host, int port, String remoteIconPath) {
+        io.execute(() -> {
+            FTPClient ftp = new FTPClient();
+            try {
+                ftp.setConnectTimeout(5000);
+                ftp.connect(host.trim(), port);
+                ftp.login("anonymous", "");
+                ftp.enterLocalPassiveMode();
+                ftp.setFileType(FTP.BINARY_FILE_TYPE);
+
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                try (InputStream in = ftp.retrieveFileStream(remoteIconPath)) {
+                    if (in == null) {
+                        ftp.logout();
+                        return;
+                    }
+                    byte[] buf = new byte[8192];
+                    int read;
+                    int total = 0;
+                    while ((read = in.read(buf)) != -1) {
+                        total += read;
+                        if (total > MAX_THUMB_BYTES) {
+                            ftp.completePendingCommand();
+                            ftp.logout();
+                            return;
+                        }
+                        out.write(buf, 0, read);
+                    }
+                }
+                ftp.completePendingCommand();
+                ftp.logout();
+
+                byte[] bytes = out.toByteArray();
+                if (bytes.length == 0) return;
+                String b64 = Base64.encodeToString(bytes, Base64.NO_WRAP);
+                sendToJs("onFtpIconPreview", remoteIconPath, "data:image/png;base64," + b64);
+            } catch (Exception ignored) {
+                // Missing icon0.png in a subfolder is normal; leave placeholder.
+            } finally {
+                try { if (ftp.isConnected()) ftp.disconnect(); } catch (Exception ignored) {}
+            }
+        });
+    }
+
+    @JavascriptInterface
     public void uploadIcon(String host, int port, String remotePath, String ignoredUri) {
         io.execute(() -> {
             FTPClient ftp = new FTPClient();
@@ -128,7 +186,7 @@ public class Ps4FtpBridge {
                 File cachePng = new File(activity.getCacheDir(), "converted_icon0.png");
                 InputStream in;
                 if (cachePng.exists() && cachePng.length() > 0) {
-                    in = new java.io.FileInputStream(cachePng);
+                    in = new FileInputStream(cachePng);
                 } else if (pickedImageUri != null) {
                     Bitmap bitmap;
                     try (InputStream rawIn = activity.getContentResolver().openInputStream(pickedImageUri)) {
