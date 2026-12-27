@@ -559,7 +559,7 @@ browse(next);
 document.getElementById('remoteDir').value = path;
 log('Selected folder: ' + path);
 if (item.name === 'icon0.png') {
-requestIcon(path.replace(//+`$/, '') + '/icon0.png');
+requestIcon(path.replace(/\/+$/, '') + '/icon0.png');
 }
 }
 };
@@ -569,7 +569,7 @@ browserEl.appendChild(row);
 
 const hasIconFile = cleanItems.some(i => !i.isDir && i.name === 'icon0.png');
 if (hasIconFile) {
-requestIcon(path.replace(//+$/, '') + '/icon0.png');
+requestIcon(path.replace(/\/+$/, '') + '/icon0.png');
 }
 
 log('Listed ' + path + ' (' + cleanItems.length + ' items)');
