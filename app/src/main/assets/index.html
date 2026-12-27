@@ -1,398 +1,589 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PS4 Icon Pusher</title>
-  <style>
-    :root {
-      --bg: #0b0c10;
-      --card: #14161c;
-      --card-2: #1b1e27;
-      --border: #272b38;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --ok: #34d399;
-      --ok-bg: rgba(52, 211, 153, 0.12);
-      --warn: #fbbf24;
-      --warn-bg: rgba(251, 191, 36, 0.12);
-      --err: #f87171;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PS4 Icon Pusher</title>
+<style>
+:root {
+--bg: #0b0c10;
+--card: #14161c;
+--card-2: #1b1e27;
+--border: #272b38;
+--text: #f3f4f6;
+--muted: #9ca3af;
+--accent: #3b82f6;
+--ok: #34d399;
+--ok-bg: rgba(52, 211, 153, 0.12);
+--warn: #fbbf24;
+--warn-bg: rgba(251, 191, 36, 0.12);
+}
 
-    * { box-sizing: border-box; }
+* { box-sizing: border-box; }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 14px;
-      padding-bottom: 28px;
-    }
+body {
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+background: var(--bg);
+color: var(--text);
+margin: 0;
+padding: 14px;
+padding-bottom: 28px;
+}
 
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding: 4px 2px;
-    }
-    .header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: -0.3px;
-    }
-    .header .badge {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(59, 130, 246, 0.14);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      padding: 4px 8px;
-      border-radius: 999px;
-    }
+.header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 14px;
+padding: 4px 2px;
+}
+.header h1 {
+font-size: 20px;
+font-weight: 700;
+margin: 0;
+letter-spacing: -0.3px;
+}
+.header .badge {
+font-size: 11px;
+font-weight: 600;
+color: var(--accent);
+background: rgba(59, 130, 246, 0.14);
+border: 1px solid rgba(59, 130, 246, 0.3);
+padding: 4px 8px;
+border-radius: 999px;
+}
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .card-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      margin: 0 0 10px 0;
-    }
+.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 14px;
+padding: 14px;
+margin-bottom: 12px;
+}
+.card-title {
+font-size: 12px;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.6px;
+color: var(--muted);
+margin: 0 0 10px 0;
+}
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 92px;
-      gap: 8px;
-    }
+.grid-2 {
+display: grid;
+grid-template-columns: 1fr 92px;
+gap: 8px;
+}
 
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+label {
+display: block;
+font-size: 12px;
+color: var(--muted);
+margin-bottom: 4px;
+}
 
-    input {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus {
-      border-color: var(--accent);
-    }
+input {
+width: 100%;
+background: var(--card-2);
+color: var(--text);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 10px 12px;
+font-size: 14px;
+outline: none;
+}
+input:focus {
+border-color: var(--accent);
+}
 
-    button {
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      transition: background 0.15s ease, transform 0.05s ease;
-    }
-    button:active { transform: scale(0.99); }
-    button.secondary {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    button.small {
-      padding: 8px 11px;
-      font-size: 13px;
-      border-radius: 8px;
-      width: auto;
-    }
-    button.push-btn {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      padding: 13px;
-      font-size: 15px;
-      margin-top: 8px;
-    }
+button {
+width: 100%;
+border: none;
+border-radius: 10px;
+padding: 11px 14px;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+color: #fff;
+background: var(--accent);
+}
+button:active { transform: scale(0.99); }
+button.secondary {
+background: var(--card-2);
+border: 1px solid var(--border);
+color: var(--text);
+}
+button.small {
+padding: 8px 11px;
+font-size: 13px;
+border-radius: 8px;
+width: auto;
+}
+button.push-btn {
+background: linear-gradient(135deg, #2563eb, #4f46e5);
+padding: 13px;
+font-size: 15px;
+margin-top: 8px;
+}
 
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
+.btn-row {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin-top: 10px;
+}
 
-    .browser-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .path-pill {
-      font-family: monospace;
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 8px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
+.browser-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 8px;
+}
+.path-pill {
+font-family: monospace;
+font-size: 12px;
+color: var(--muted);
+background: var(--card-2);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 5px 8px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+flex: 1;
+}
 
-    #browser {
-      background: #0f1116;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      max-height: 280px;
-      overflow-y: auto;
-    }
+#browser {
+background: #0f1116;
+border: 1px solid var(--border);
+border-radius: 10px;
+max-height: 280px;
+overflow-y: auto;
+}
 
-    .entry {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 10px;
-      border-bottom: 1px solid #1c1f29;
-      cursor: pointer;
-    }
-    .entry:last-child { border-bottom: none; }
-    .entry:active { background: #1a1e28; }
+.entry {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 9px 10px;
+border-bottom: 1px solid #1c1f29;
+cursor: pointer;
+}
+.entry:last-child { border-bottom: none; }
+.entry:active { background: #1a1e28; }
 
-    .thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      background: #1e222d;
-      border: 1px solid var(--border);
-      object-fit: cover;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      color: var(--muted);
-    }
+.thumb {
+width: 44px;
+height: 44px;
+border-radius: 8px;
+background: #1e222d;
+border: 1px solid var(--border);
+object-fit: cover;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 16px;
+color: var(--muted);
+}
 
-    .entry-meta {
-      flex: 1;
-      min-width: 0;
-    }
-    .entry-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .entry-name.dir { color: #60a5fa; }
-    .entry-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+.entry-meta {
+flex: 1;
+min-width: 0;
+}
+.entry-name {
+font-size: 14px;
+font-weight: 600;
+color: var(--text);
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.entry-name.dir { color: #60a5fa; }
+.entry-sub {
+font-size: 11px;
+color: var(--muted);
+margin-top: 2px;
+}
 
-    .preview-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 10px;
-    }
-    .preview-img {
-      width: 84px;
-      height: 84px;
-      border-radius: 10px;
-      background: #0f1116;
-      border: 1px dashed var(--border);
-      object-fit: cover;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-      padding: 4px;
-    }
-    .preview-meta {
-      flex: 1;
-      min-width: 0;
-      font-size: 13px;
-      line-height: 1.45;
-    }
-    .status-chip {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-top: 4px;
-    }
-    .status-chip.ok { color: var(--ok); background: var(--ok-bg); }
-    .status-chip.warn { color: var(--warn); background: var(--warn-bg); }
+.preview-box {
+display: flex;
+align-items: center;
+gap: 12px;
+background: var(--card-2);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 10px;
+margin-top: 10px;
+}
+.preview-img {
+width: 84px;
+height: 84px;
+border-radius: 10px;
+background: #0f1116;
+border: 1px dashed var(--border);
+object-fit: cover;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 11px;
+color: var(--muted);
+text-align: center;
+padding: 4px;
+}
+.preview-meta {
+flex: 1;
+min-width: 0;
+font-size: 13px;
+line-height: 1.45;
+}
+.status-chip {
+display: inline-block;
+font-size: 11px;
+font-weight: 700;
+padding: 3px 8px;
+border-radius: 999px;
+margin-top: 4px;
+}
+.status-chip.ok { color: var(--ok); background: var(--ok-bg); }
+.status-chip.warn { color: var(--warn); background: var(--warn-bg); }
 
-    .target-preview {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .target-thumb {
-      width: 48px;
-      height: 48px;
-      border-radius: 8px;
-      background: #0f1116;
-      border: 1px solid var(--border);
-      object-fit: cover;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      color: var(--muted);
-    }
+.target-preview {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-top: 8px;
+}
+.target-thumb {
+width: 48px;
+height: 48px;
+border-radius: 8px;
+background: #0f1116;
+border: 1px solid var(--border);
+object-fit: cover;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 10px;
+color: var(--muted);
+}
 
-    #status {
-      background: #0f1116;
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      white-space: pre-wrap;
-      font-family: monospace;
-      font-size: 12px;
-      margin-top: 10px;
-    }
-  </style>
+#status {
+background: #0f1116;
+border: 1px solid var(--border);
+color: #cbd5e1;
+padding: 10px 12px;
+border-radius: 10px;
+white-space: pre-wrap;
+font-family: monospace;
+font-size: 12px;
+margin-top: 10px;
+}
+</style>
 </head>
 <body>
-  <div class="header">
-    <h1>PS4 Icon Pusher</h1>
-    <span class="badge">FTP • 512×512 PNG</span>
-  </div>
+<div class="header">
+<h1>PS4 Icon Pusher</h1>
+<span class="badge">FTP • 512×512 PNG</span>
+</div>
 
-  <!-- Connection Card -->
-  <div class="card">
-    <div class="card-title">1. PS4 Connection</div>
-    <div class="grid-2">
-      <div>
-        <label>PS4 IP Address</label>
-        <input id="ip" value="192.168.1.10" inputmode="decimal" />
-      </div>
-      <div>
-        <label>Port</label>
-        <input id="port" value="2121" inputmode="numeric" />
-      </div>
-    </div>
-    <div class="btn-row">
-      <button class="small" onclick="browse('/')">Browse /</button>
-      <button class="small" onclick="browse('/user/appmeta')">appmeta</button>
-      <button class="small secondary" onclick="goUp()">Up</button>
-      <button class="small secondary" onclick="loadVisibleIcons()">Load Icons</button>
-    </div>
-  </div>
+<div class="card">
+<div class="card-title">1. PS4 Connection</div>
+<div class="grid-2">
+<div>
+<label>PS4 IP Address</label>
+<input id="ip" value="192.168.1.10" inputmode="decimal" />
+</div>
+<div>
+<label>Port</label>
+<input id="port" value="2121" inputmode="numeric" />
+</div>
+</div>
+<div class="btn-row">
+<button class="small" onclick="browse('/')">Browse /</button>
+<button class="small" onclick="browse('/user/appmeta')">appmeta</button>
+<button class="small secondary" onclick="goUp()">Up</button>
+<button class="small secondary" onclick="loadVisibleIcons()">Load Icons</button>
+</div>
+</div>
 
-  <!-- Browser Card -->
-  <div class="card">
-    <div class="browser-head">
-      <div class="card-title" style="margin:0;">2. Select Game Folder</div>
-      <div class="path-pill" id="pathPill">/</div>
-    </div>
-    <div id="browser">
-      <div class="entry" style="color:#9ca3af; font-size:13px;">Tap <b>appmeta</b> above to browse your games.</div>
-    </div>
+<div class="card">
+<div class="browser-head">
+<div class="card-title" style="margin:0;">2. Select Game Folder</div>
+<div class="path-pill" id="pathPill">/</div>
+</div>
+<div id="browser">
+<div class="entry" style="color:#9ca3af; font-size:13px;">Tap <b>appmeta</b> above to browse your games.</div>
+</div>
 
-    <div class="target-preview">
-      <img id="currentGameIcon" class="target-thumb" style="display:none;" alt="Current icon" />
-      <div id="currentGamePlaceholder" class="target-thumb">No Icon</div>
-      <div style="flex:1; min-width:0;">
-        <label style="margin-bottom:2px;">Target folder on PS4</label>
-        <input id="remoteDir" value="/user/appmeta/CUSA00051" />
-      </div>
-    </div>
-  </div>
+<div class="target-preview">
+<img id="currentGameIcon" class="target-thumb" style="display:none;" alt="Current icon" />
+<div id="currentGamePlaceholder" class="target-thumb">No Icon</div>
+<div style="flex:1; min-width:0;">
+<label style="margin-bottom:2px;">Target folder on PS4</label>
+<input id="remoteDir" value="/user/appmeta/CUSA00051" />
+</div>
+</div>
+</div>
 
-  <!-- New Icon Card -->
-  <div class="card">
-    <div class="card-title">3. New Icon (Any Format → PNG)</div>
-    <button class="secondary" onclick="pickImage()">Choose Image from Gallery</button>
+<div class="card">
+<div class="card-title">3. New Icon (Any Format → PNG)</div>
+<button class="secondary" onclick="pickImage()">Choose Image from Gallery</button>
 
-    <div class="preview-box">
-      <img id="newPreviewImg" class="preview-img" style="display:none;" alt="Selected preview" />
-      <div id="newPreviewPlaceholder" class="preview-img">No image selected</div>
-      <div class="preview-meta" id="imgInfo">
-        <div style="color:#9ca3af;">Pick any JPG, PNG, or WEBP image. The app checks if it's <b>512×512</b> and converts it to PNG automatically.</div>
-      </div>
-    </div>
+<div class="preview-box">
+<img id="newPreviewImg" class="preview-img" style="display:none;" alt="Selected preview" />
+<div id="newPreviewPlaceholder" class="preview-img">No image selected</div>
+<div class="preview-meta" id="imgInfo">
+<div style="color:#9ca3af;">Pick any JPG, PNG, or WEBP image. The app checks if it's <b>512×512</b> and converts it to PNG automatically.</div>
+</div>
+</div>
 
-    <button class="push-btn" onclick="pushIcon()">Push icon0.png to PS4</button>
-    <div id="status">Ready.</div>
-  </div>
+<button class="push-btn" onclick="pushIcon()">Push icon0.png to PS4</button>
+<div id="status">Ready.</div>
+</div>
 
-  <script>
-    let currentPath = '/';
-    let hasImage = false;
-    let listedFolders = [];
-    const iconCache = {};
+<script>
+let currentPath = '/';
+let hasImage = false;
+let listedFolders = [];
+const iconCache = {};
 
-    const statusEl = document.getElementById('status');
-    const browserEl = document.getElementById('browser');
-    const imgInfoEl = document.getElementById('imgInfo');
-    const pathPillEl = document.getElementById('pathPill');
-    const newPreviewImg = document.getElementById('newPreviewImg');
-    const newPreviewPlaceholder = document.getElementById('newPreviewPlaceholder');
-    const currentGameIcon = document.getElementById('currentGameIcon');
-    const currentGamePlaceholder = document.getElementById('currentGamePlaceholder');
+const statusEl = document.getElementById('status');
+const browserEl = document.getElementById('browser');
+const imgInfoEl = document.getElementById('imgInfo');
+const pathPillEl = document.getElementById('pathPill');
+const newPreviewImg = document.getElementById('newPreviewImg');
+const newPreviewPlaceholder = document.getElementById('newPreviewPlaceholder');
+const currentGameIcon = document.getElementById('currentGameIcon');
+const currentGamePlaceholder = document.getElementById('currentGamePlaceholder');
 
-    function log(msg) {
-      statusEl.textContent = msg;
-    }
+function log(msg) {
+statusEl.textContent = msg;
+}
 
-    function getConn() {
-      return {
-        host: document.getElementById('ip').value.trim(),
-        port: parseInt(document.getElementById('port').value.trim(), 10) || 2121
-      };
-    }
+function getConn() {
+return {
+host: document.getElementById('ip').value.trim(),
+port: parseInt(document.getElementById('port').value.trim(), 10) || 2121
+};
+}
 
-    function setCurrentTargetIcon(dataUrl) {
-      if (dataUrl) {
-        currentGameIcon.src = dataUrl;
-        currentGameIcon.style.display = 'block';
-        currentGamePlaceholder.style.display = 'none';
-      } else {
-        currentGameIcon.style.display = 'none';
-        currentGamePlaceholder.style.display = 'flex';
-      }
-    }
+function setCurrentTargetIcon(dataUrl) {
+if (dataUrl) {
+currentGameIcon.src = dataUrl;
+currentGameIcon.style.display = 'block';
+currentGamePlaceholder.style.display = 'none';
+} else {
+currentGameIcon.style.display = 'none';
+currentGamePlaceholder.style.display = 'flex';
+}
+}
 
-    function browse(path) {
-      if (!window.AndroidFtp) {
-        log('AndroidFtp bridge missing.');
-        return;
-      }
-      currentPath = path || '/';
-      pathPillEl.textContent = currentPath;
-      document.getElementBy
+function browse(path) {
+if (!window.AndroidFtp) {
+log('AndroidFtp bridge missing.');
+return;
+}
+currentPath = path || '/';
+pathPillEl.textContent = currentPath;
+document.getElementById('remoteDir').value = currentPath;
+log('Listing ' + currentPath + ' ...');
+const { host, port } = getConn();
+window.AndroidFtp.listDir(host, port, currentPath);
+}
+
+function goUp() {
+if (currentPath === '/' || !currentPath) return browse('/');
+const parts = currentPath.split('/').filter(Boolean);
+parts.pop();
+browse('/' + parts.join('/'));
+}
+
+function requestIcon(remoteIconPath) {
+if (!window.AndroidFtp || !window.AndroidFtp.fetchIconBase64) return;
+if (iconCache[remoteIconPath]) {
+window.onFtpIconPreview(remoteIconPath, iconCache[remoteIconPath]);
+return;
+}
+const { host, port } = getConn();
+window.AndroidFtp.fetchIconBase64(host, port, remoteIconPath);
+}
+
+function loadVisibleIcons() {
+if (!listedFolders.length) {
+log('Open /user/appmeta first to load game icons.');
+return;
+}
+log('Loading icons for ' + listedFolders.length + ' folders...');
+listedFolders.forEach((fullPath, idx) => {
+const iconPath = fullPath.replace(//+$`/, '') + '/icon0.png';
+setTimeout(() => requestIcon(iconPath), idx * 120);
+});
+}
+
+function pickImage() {
+if (!window.AndroidFtp || !window.AndroidFtp.pickImage) {
+log('Image picker bridge missing.');
+return;
+}
+log('Opening image picker...');
+window.AndroidFtp.pickImage();
+}
+
+function pushIcon() {
+if (!hasImage) {
+log('Select an image first.');
+return;
+}
+if (!window.AndroidFtp) {
+log('AndroidFtp bridge missing.');
+return;
+}
+const { host, port } = getConn();
+const dir = document.getElementById('remoteDir').value.replace(//+`$/, '') || '/';
+const remotePath = dir + '/icon0.png';
+log('Uploading PNG to ' + remotePath + ' ...');
+window.AndroidFtp.uploadIcon(host, port, remotePath, '');
+}
+
+window.onImageReady = function(jsonStr, summary) {
+let info = {};
+try { info = JSON.parse(jsonStr); } catch (e) {}
+hasImage = true;
+
+if (info.previewDataUrl) {
+newPreviewImg.src = info.previewDataUrl;
+newPreviewImg.style.display = 'block';
+newPreviewPlaceholder.style.display = 'none';
+}
+
+const chipClass = info.is512 ? 'ok' : 'warn';
+const chipText = info.is512 ? '512×512 ✓ Exact PS4 size' : 'NOT 512×512 (Converted anyway)';
+const kb = info.pngBytes ? (info.pngBytes / 1024).toFixed(1) + ' KB' : '0 KB';
+
+imgInfoEl.innerHTML =
+'<div>Size: <b>' + (info.width || '?') + ' × ' + (info.height || '?') + '</b></div>' +
+'<div>PNG cache: <b>' + kb + '</b></div>' +
+'<span class="status-chip ' + chipClass + '">' + chipText + '</span>';
+
+log(summary || 'PNG ready.');
+};
+
+window.onFtpIconPreview = function(remoteIconPath, dataUrl) {
+iconCache[remoteIconPath] = dataUrl;
+const imgs = document.querySelectorAll('img[data-icon-path]');
+imgs.forEach(img => {
+if (img.getAttribute('data-icon-path') === remoteIconPath) {
+img.src = dataUrl;
+img.style.display = 'block';
+const ph = img.nextElementSibling;
+if (ph && ph.classList.contains('thumb')) ph.style.display = 'none';
+}
+});
+
+const targetDir = document.getElementById('remoteDir').value.replace(//+$`/, '');
+if (targetDir + '/icon0.png' === remoteIconPath) {
+setCurrentTargetIcon(dataUrl);
+}
+};
+
+window.onFtpList = function(path, jsonStr) {
+currentPath = path;
+pathPillEl.textContent = path;
+document.getElementById('remoteDir').value = path;
+setCurrentTargetIcon(iconCache[path.replace(//+`$/, '') + '/icon0.png'] || null);
+
+let items = [];
+try { items = JSON.parse(jsonStr); } catch (e) {}
+items.sort((a, b) => (b.isDir - a.isDir) || a.name.localeCompare(b.name));
+
+listedFolders = [];
+browserEl.innerHTML = '';
+
+const cleanItems = items.filter(item => item.name !== '.' && item.name !== '..');
+if (!cleanItems.length) {
+browserEl.innerHTML = '<div class="entry" style="color:#9ca3af; font-size:13px;">(empty folder)</div>';
+log('Listed ' + path + ' (0 items)');
+return;
+}
+
+cleanItems.forEach(item => {
+const next = (path === '/' ? '' : path) + '/' + item.name;
+const iconPath = next.replace(//+$`/, '') + '/icon0.png';
+
+const row = document.createElement('div');
+row.className = 'entry';
+
+const img = document.createElement('img');
+img.className = 'thumb';
+img.setAttribute('data-icon-path', iconPath);
+img.style.display = 'none';
+
+const ph = document.createElement('div');
+ph.className = 'thumb';
+ph.textContent = item.isDir ? '📁' : '📄';
+
+if (item.isDir) {
+listedFolders.push(next);
+if (iconCache[iconPath]) {
+img.src = iconCache[iconPath];
+img.style.display = 'block';
+ph.style.display = 'none';
+}
+}
+
+const meta = document.createElement('div');
+meta.className = 'entry-meta';
+
+const name = document.createElement('div');
+name.className = 'entry-name' + (item.isDir ? ' dir' : '');
+name.textContent = item.name;
+
+const sub = document.createElement('div');
+sub.className = 'entry-sub';
+sub.textContent = item.isDir ? 'Folder • tap to open' : (item.size ? (item.size / 1024).toFixed(1) + ' KB' : 'File');
+
+meta.appendChild(name);
+meta.appendChild(sub);
+row.appendChild(img);
+row.appendChild(ph);
+row.appendChild(meta);
+
+row.onclick = () => {
+if (item.isDir) {
+browse(next);
+} else {
+document.getElementById('remoteDir').value = path;
+log('Selected folder: ' + path);
+if (item.name === 'icon0.png') {
+requestIcon(path.replace(//+`$/, '') + '/icon0.png');
+}
+}
+};
+
+browserEl.appendChild(row);
+});
+
+const hasIconFile = cleanItems.some(i => !i.isDir && i.name === 'icon0.png');
+if (hasIconFile) {
+requestIcon(path.replace(//+$/, '') + '/icon0.png');
+}
+
+log('Listed ' + path + ' (' + cleanItems.length + ' items)');
+};
+
+window.onFtpUploadDone = function(remotePath, msg) {
+log(msg + ': ' + remotePath);
+delete iconCache[remotePath];
+requestIcon(remotePath);
+};
+
+window.onFtpError = function(fn, msg) {
+log('Error in ' + fn + ': ' + msg);
+};
+</script>
+</body>
+</html>
