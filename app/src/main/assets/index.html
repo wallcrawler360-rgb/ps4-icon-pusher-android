@@ -6,190 +6,466 @@
   <title>PS4 Icon Pusher</title>
   <style>
     :root {
-      --bg: #0b0c10;
-      --card: #14161c;
-      --card-2: #1b1e27;
-      --border: #272b38;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
+      --bg: #0d0f14;
+      --surface: #151922;
+      --surface-2: #1c212d;
+      --border: #2a3142;
+      --text: #eef1f6;
+      --muted: #8f99ad;
+      --accent: #6366f1;
+      --accent-2: #4f46e5;
       --ok: #34d399;
-      --ok-bg: rgba(52, 211, 153, 0.12);
+      --ok-bg: rgba(52, 211, 153, 0.14);
       --warn: #fbbf24;
-      --warn-bg: rgba(251, 191, 36, 0.12);
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --radius: 16px;
     }
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 14px; padding-bottom: 28px; }
-    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 4px 2px; }
-    .header h1 { font-size: 20px; font-weight: 700; margin: 0; }
-    .header .badge { font-size: 11px; font-weight: 600; color: var(--accent); background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.3); padding: 4px 8px; border-radius: 999px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 0 0 10px 0; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 92px; gap: 8px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
-    button { width: 100%; border: none; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: #fff; background: var(--accent); }
-    button.secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
-    button.small { padding: 8px 11px; font-size: 13px; border-radius: 8px; width: auto; }
-    button.push-btn { background: linear-gradient(135deg, #2563eb, #4f46e5); padding: 13px; font-size: 15px; margin-top: 8px; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .browser-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .path-pill { font-family: monospace; font-size: 12px; color: var(--muted); background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    #browser { background: #0f1116; border: 1px solid var(--border); border-radius: 10px; max-height: 280px; overflow-y: auto; }
-    .entry { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-bottom: 1px solid #1c1f29; cursor: pointer; }
-    .entry:last-child { border-bottom: none; }
-    .thumb { width: 44px; height: 44px; border-radius: 8px; background: #1e222d; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--muted); }
-    .entry-meta { flex: 1; min-width: 0; }
-    .entry-name { font-size: 14px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .entry-name.dir { color: #60a5fa; }
-    .entry-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .preview-box { display: flex; align-items: center; gap: 12px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 10px; }
-    .preview-img { width: 84px; height: 84px; border-radius: 10px; background: #0f1116; border: 1px dashed var(--border); object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); text-align: center; padding: 4px; }
-    .preview-meta { flex: 1; min-width: 0; font-size: 13px; line-height: 1.45; }
-    .status-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; margin-top: 4px; }
-    .status-chip.ok { color: var(--ok); background: var(--ok-bg); }
-    .status-chip.warn { color: var(--warn); background: var(--warn-bg); }
-    .target-preview { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-    .target-thumb { width: 48px; height: 48px; border-radius: 8px; background: #0f1116; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--muted); }
-    #status { background: #0f1116; border: 1px solid var(--border); color: #cbd5e1; padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; font-family: monospace; font-size: 12px; margin-top: 10px; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 16px;
+      padding-bottom: 36px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .app { max-width: 640px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .title { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .conn-row {
+      display: grid;
+      grid-template-columns: 1fr 86px auto;
+      gap: 8px;
+      align-items: center;
+    }
+    input {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: transparent;
+    }
+    button.push {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      margin-top: 12px;
+    }
+    button.compact { padding: 10px 12px; font-size: 13px; white-space: nowrap; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .count-pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .games-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .game-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .game-card:active { transform: scale(0.98); }
+    .game-card.selected {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.14);
+    }
+    .game-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .game-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .game-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 26px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .swap-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .art-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .art-img {
+      width: 96px;
+      height: 96px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .art-placeholder {
+      width: 96px;
+      height: 96px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px;
+    }
+    .art-caption { font-size: 12px; font-weight: 600; }
+    .art-meta { font-size: 11px; color: var(--muted); text-align: center; }
+    .arrow { font-size: 18px; color: var(--muted); }
+
+    .chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+    .chip.ok { color: var(--ok); background: var(--ok-bg); }
+    .chip.warn { color: var(--warn); background: var(--warn-bg); }
+
+    .toast {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>PS4 Icon Pusher</h1>
-    <span class="badge">FTP - 512x512 PNG</span>
-  </div>
-
-  <div class="card">
-    <div class="card-title">1. PS4 Connection</div>
-    <div class="grid-2">
+  <div class="app">
+    <div class="topbar">
       <div>
-        <label>PS4 IP Address</label>
-        <input id="ip" value="192.168.1.10" inputmode="decimal" />
+        <h1 class="title">PS4 Icon Pusher</h1>
+        <div class="subtitle" id="selectedLabel">No game selected</div>
       </div>
-      <div>
-        <label>Port</label>
-        <input id="port" value="2121" inputmode="numeric" />
-      </div>
+      <button class="primary compact" onclick="loadGames()">Load Icons</button>
     </div>
-    <div class="btn-row">
-      <button class="small" onclick="browse('/')">Browse /</button>
-      <button class="small" onclick="browse('/user/appmeta')">appmeta</button>
-      <button class="small secondary" onclick="goUp()">Up</button>
-      <button class="small secondary" onclick="loadVisibleIcons()">Load Icons</button>
-    </div>
-  </div>
 
-  <div class="card">
-    <div class="browser-head">
-      <div class="card-title" style="margin:0;">2. Select Game Folder</div>
-      <div class="path-pill" id="pathPill">/</div>
-    </div>
-    <div id="browser">
-      <div class="entry" style="color:#9ca3af; font-size:13px;">Tap <b>appmeta</b> above to browse your games.</div>
-    </div>
-    <div class="target-preview">
-      <img id="currentGameIcon" class="target-thumb" style="display:none;" alt="Current icon" />
-      <div id="currentGamePlaceholder" class="target-thumb">No Icon</div>
-      <div style="flex:1; min-width:0;">
-        <label style="margin-bottom:2px;">Target folder on PS4</label>
-        <input id="remoteDir" value="/user/appmeta/CUSA00051" />
+    <div class="panel">
+      <div class="conn-row">
+        <input id="ip" placeholder="PS4 IP" inputmode="decimal" />
+        <input id="port" placeholder="Port" inputmode="numeric" />
+        <button class="compact" onclick="saveAndReload()">Connect</button>
+      </div>
+      <div class="section-head" style="margin-top: 14px;">
+        <span class="section-label">Games</span>
+        <span class="count-pill" id="gameCount">0</span>
+      </div>
+      <div class="games-list" id="gamesList">
+        <div class="empty-state">Tap <b>Load Icons</b> to pull your games.</div>
       </div>
     </div>
-  </div>
 
-  <div class="card">
-    <div class="card-title">3. New Icon (Any Format to PNG)</div>
-    <button class="secondary" onclick="pickImage()">Choose Image from Gallery</button>
-    <div class="preview-box">
-      <img id="newPreviewImg" class="preview-img" style="display:none;" alt="Selected preview" />
-      <div id="newPreviewPlaceholder" class="preview-img">No image selected</div>
-      <div class="preview-meta" id="imgInfo">
-        <div style="color:#9ca3af;">Pick any JPG, PNG, or WEBP image. Checks <b>512x512</b> and converts to PNG.</div>
+    <div class="panel">
+      <button onclick="pickImage()">Pick New Icon</button>
+
+      <div class="swap-grid">
+        <div class="art-box">
+          <img id="currentIconImg" class="art-img" style="display:none;" alt="Current icon" />
+          <div id="currentIconPh" class="art-placeholder">Current</div>
+          <div class="art-caption">Current</div>
+          <div class="art-meta" id="currentTitleId">Select a game</div>
+        </div>
+
+        <div class="arrow">→</div>
+
+        <div class="art-box">
+          <img id="newIconImg" class="art-img" style="display:none;" alt="New icon" />
+          <div id="newIconPh" class="art-placeholder">New PNG</div>
+          <div class="art-caption">Replacement</div>
+          <div class="art-meta" id="newIconMeta">Any format</div>
+        </div>
       </div>
+
+      <div id="sizeChipWrap"></div>
+      <button class="push" onclick="pushIcon()">Apply Icon</button>
+      <div class="toast" id="status">Ready.</div>
     </div>
-    <button class="push-btn" onclick="pushIcon()">Push icon0.png to PS4</button>
-    <div id="status">Ready.</div>
   </div>
 
   <script>
-    var currentPath = '/';
+    var GAMES_ROOT = '/user/appmeta';
+    var selectedTitleId = '';
     var hasImage = false;
-    var listedFolders = [];
+    var games = [];
     var iconCache = {};
 
+    var ipEl = document.getElementById('ip');
+    var portEl = document.getElementById('port');
+    var gamesListEl = document.getElementById('gamesList');
+    var gameCountEl = document.getElementById('gameCount');
+    var selectedLabelEl = document.getElementById('selectedLabel');
+    var currentTitleIdEl = document.getElementById('currentTitleId');
+    var currentIconImg = document.getElementById('currentIconImg');
+    var currentIconPh = document.getElementById('currentIconPh');
+    var newIconImg = document.getElementById('newIconImg');
+    var newIconPh = document.getElementById('newIconPh');
+    var newIconMetaEl = document.getElementById('newIconMeta');
+    var sizeChipWrapEl = document.getElementById('sizeChipWrap');
     var statusEl = document.getElementById('status');
-    var browserEl = document.getElementById('browser');
-    var imgInfoEl = document.getElementById('imgInfo');
-    var pathPillEl = document.getElementById('pathPill');
-    var newPreviewImg = document.getElementById('newPreviewImg');
-    var newPreviewPlaceholder = document.getElementById('newPreviewPlaceholder');
-    var currentGameIcon = document.getElementById('currentGameIcon');
-    var currentGamePlaceholder = document.getElementById('currentGamePlaceholder');
 
-    function trimSlash(p) {
-      var s = String(p || '/');
-      while (s.length > 1 && s.charAt(s.length - 1) === '/') s = s.slice(0, -1);
-      return s;
-    }
-    function log(msg) { statusEl.textContent = msg; }
-    function getConn() {
-      return {
-        host: document.getElementById('ip').value.trim(),
-        port: parseInt(document.getElementById('port').value.trim(), 10) || 2121
-      };
-    }
-    function setCurrentTargetIcon(dataUrl) {
-      if (dataUrl) {
-        currentGameIcon.src = dataUrl;
-        currentGameIcon.style.display = 'block';
-        currentGamePlaceholder.style.display = 'none';
-      } else {
-        currentGameIcon.style.display = 'none';
-        currentGamePlaceholder.style.display = 'flex';
+    function loadSavedConn() {
+      try {
+        ipEl.value = localStorage.getItem('ps4_ip') || '192.168.1.10';
+        portEl.value = localStorage.getItem('ps4_port') || '2121';
+      } catch (e) {
+        ipEl.value = '192.168.1.10';
+        portEl.value = '2121';
       }
     }
-    function browse(path) {
-      if (!window.AndroidFtp) return log('AndroidFtp bridge missing.');
-      currentPath = path || '/';
-      pathPillEl.textContent = currentPath;
-      document.getElementById('remoteDir').value = currentPath;
-      log('Listing ' + currentPath + ' ...');
-      var c = getConn();
-      window.AndroidFtp.listDir(c.host, c.port, currentPath);
+    function saveConn() {
+      try {
+        localStorage.setItem('ps4_ip', ipEl.value.trim());
+        localStorage.setItem('ps4_port', portEl.value.trim());
+      } catch (e) {}
     }
-    function goUp() {
-      if (currentPath === '/' || !currentPath) return browse('/');
-      var parts = currentPath.split('/').filter(Boolean);
-      parts.pop();
-      browse('/' + parts.join('/'));
+    function getConn() {
+      return {
+        host: ipEl.value.trim(),
+        port: parseInt(portEl.value.trim(), 10) || 2121
+      };
     }
+    function setStatus(msg) { statusEl.textContent = msg; }
+
+    function iconPathFor(titleId) {
+      return GAMES_ROOT + '/' + titleId + '/icon0.png';
+    }
+
+    function setCurrentPreview(titleId) {
+      if (!titleId) {
+        currentTitleIdEl.textContent = 'Select a game';
+        currentIconImg.style.display = 'none';
+        currentIconPh.style.display = 'flex';
+        return;
+      }
+      currentTitleIdEl.textContent = titleId;
+      var cached = iconCache[iconPathFor(titleId)];
+      if (cached) {
+        currentIconImg.src = cached;
+        currentIconImg.style.display = 'block';
+        currentIconPh.style.display = 'none';
+      } else {
+        currentIconImg.style.display = 'none';
+        currentIconPh.style.display = 'flex';
+      }
+    }
+
+    function selectGame(titleId) {
+      selectedTitleId = titleId;
+      selectedLabelEl.textContent = titleId;
+      setCurrentPreview(titleId);
+      var cards = gamesListEl.querySelectorAll('.game-card');
+      for (var i = 0; i < cards.length; i++) {
+        var isMatch = cards[i].getAttribute('data-title-id') === titleId;
+        cards[i].className = 'game-card' + (isMatch ? ' selected' : '');
+      }
+    }
+
+    function renderGames() {
+      gameCountEl.textContent = String(games.length);
+      gamesListEl.innerHTML = '';
+      if (!games.length) {
+        gamesListEl.innerHTML = '<div class="empty-state">No games found. Check your PS4 IP and tap <b>Load Icons</b>.</div>';
+        return;
+      }
+      for (var i = 0; i < games.length; i++) {
+        (function(titleId) {
+          var path = iconPathFor(titleId);
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'game-card' + (titleId === selectedTitleId ? ' selected' : '');
+          card.setAttribute('data-title-id', titleId);
+
+          var thumb = document.createElement('img');
+          thumb.className = 'game-thumb';
+          thumb.alt = titleId;
+          thumb.setAttribute('data-icon-path', path);
+
+          var ph = document.createElement('div');
+          ph.className = 'game-thumb';
+          ph.textContent = 'PS4';
+
+          if (iconCache[path]) {
+            thumb.src = iconCache[path];
+            ph.style.display = 'none';
+          } else {
+            thumb.style.display = 'none';
+          }
+
+          var meta = document.createElement('div');
+          meta.style.minWidth = '0';
+          var name = document.createElement('div');
+          name.className = 'game-title';
+          name.textContent = titleId;
+          var sub = document.createElement('div');
+          sub.className = 'game-sub';
+          sub.textContent = iconCache[path] ? 'Icon loaded' : 'Tap to select';
+          meta.appendChild(name);
+          meta.appendChild(sub);
+
+          card.appendChild(thumb);
+          card.appendChild(ph);
+          card.appendChild(meta);
+          card.onclick = function() { selectGame(titleId); };
+          gamesListEl.appendChild(card);
+        })(games[i]);
+      }
+    }
+
     function requestIcon(remoteIconPath) {
       if (!window.AndroidFtp || !window.AndroidFtp.fetchIconBase64) return;
-      if (iconCache[remoteIconPath]) return window.onFtpIconPreview(remoteIconPath, iconCache[remoteIconPath]);
+      if (iconCache[remoteIconPath]) {
+        window.onFtpIconPreview(remoteIconPath, iconCache[remoteIconPath]);
+        return;
+      }
       var c = getConn();
       window.AndroidFtp.fetchIconBase64(c.host, c.port, remoteIconPath);
     }
-    function loadVisibleIcons() {
-      if (!listedFolders.length) return log('Open /user/appmeta first.');
-      log('Loading icons...');
-      for (var i = 0; i < listedFolders.length; i++) {
-        (function(fullPath, delay) {
-          setTimeout(function() { requestIcon(trimSlash(fullPath) + '/icon0.png'); }, delay);
-        })(listedFolders[i], i * 120);
+
+    function loadGames() {
+      if (!window.AndroidFtp || !window.AndroidFtp.listDir) {
+        return setStatus('Bridge unavailable.');
       }
+      saveConn();
+      var c = getConn();
+      setStatus('Loading games from PS4...');
+      window.AndroidFtp.listDir(c.host, c.port, GAMES_ROOT);
     }
+
+    function saveAndReload() {
+      saveConn();
+      iconCache = {};
+      loadGames();
+    }
+
     function pickImage() {
-      if (!window.AndroidFtp || !window.AndroidFtp.pickImage) return log('Image picker bridge missing.');
-      log('Opening image picker...');
+      if (!window.AndroidFtp || !window.AndroidFtp.pickImage) {
+        return setStatus('Image picker unavailable.');
+      }
+      setStatus('Opening gallery...');
       window.AndroidFtp.pickImage();
     }
+
     function pushIcon() {
-      if (!hasImage) return log('Select an image first.');
-      if (!window.AndroidFtp) return log('AndroidFtp bridge missing.');
+      if (!selectedTitleId) return setStatus('Pick a game from the list first.');
+      if (!hasImage) return setStatus('Pick a replacement image first.');
+      if (!window.AndroidFtp || !window.AndroidFtp.uploadIcon) {
+        return setStatus('Upload bridge unavailable.');
+      }
       var c = getConn();
-      var remotePath = trimSlash(document.getElementById('remoteDir').value) + '/icon0.png';
-      log('Uploading PNG to ' + remotePath + ' ...');
+      var remotePath = iconPathFor(selectedTitleId);
+      setStatus('Pushing icon to ' + selectedTitleId + '...');
       window.AndroidFtp.uploadIcon(c.host, c.port, remotePath, '');
     }
 
@@ -198,102 +474,75 @@
       try { info = JSON.parse(jsonStr); } catch (e) {}
       hasImage = true;
       if (info.previewDataUrl) {
-        newPreviewImg.src = info.previewDataUrl;
-        newPreviewImg.style.display = 'block';
-        newPreviewPlaceholder.style.display = 'none';
+        newIconImg.src = info.previewDataUrl;
+        newIconImg.style.display = 'block';
+        newIconPh.style.display = 'none';
       }
-      var chipClass = info.is512 ? 'ok' : 'warn';
-      var chipText = info.is512 ? '512x512 Exact PS4 size' : 'NOT 512x512 (Converted anyway)';
-      var kb = info.pngBytes ? (info.pngBytes / 1024).toFixed(1) + ' KB' : '0 KB';
-      imgInfoEl.innerHTML = '<div>Size: <b>' + (info.width || '?') + ' x ' + (info.height || '?') + '</b></div><div>PNG cache: <b>' + kb + '</b></div><span class="status-chip ' + chipClass + '">' + chipText + '</span>';
-      log(summary || 'PNG ready.');
+      var w = info.width || '?';
+      var h = info.height || '?';
+      var kb = info.pngBytes ? (info.pngBytes / 1024).toFixed(1) + ' KB' : '';
+      newIconMetaEl.textContent = w + 'x' + h + (kb ? ' · ' + kb : '');
+      var ok = !!info.is512;
+      sizeChipWrapEl.innerHTML = '<span class="chip ' + (ok ? 'ok' : 'warn') + '">' +
+        (ok ? '512×512 ready' : 'Converted to PNG (not 512×512)') + '</span>';
+      setStatus(summary || 'Image ready.');
     };
 
     window.onFtpIconPreview = function(remoteIconPath, dataUrl) {
       iconCache[remoteIconPath] = dataUrl;
-      var imgs = document.querySelectorAll('img[data-icon-path]');
+      var imgs = gamesListEl.querySelectorAll('img[data-icon-path]');
       for (var i = 0; i < imgs.length; i++) {
         if (imgs[i].getAttribute('data-icon-path') === remoteIconPath) {
           imgs[i].src = dataUrl;
           imgs[i].style.display = 'block';
           var ph = imgs[i].nextElementSibling;
-          if (ph && ph.className.indexOf('thumb') !== -1) ph.style.display = 'none';
+          if (ph && ph.className.indexOf('game-thumb') !== -1) ph.style.display = 'none';
+          var sub = imgs[i].parentElement && imgs[i].parentElement.querySelector('.game-sub');
+          if (sub) sub.textContent = 'Icon loaded';
         }
       }
-      if (trimSlash(document.getElementById('remoteDir').value) + '/icon0.png' === remoteIconPath) {
-        setCurrentTargetIcon(dataUrl);
+      if (selectedTitleId && iconPathFor(selectedTitleId) === remoteIconPath) {
+        setCurrentPreview(selectedTitleId);
       }
     };
 
     window.onFtpList = function(path, jsonStr) {
-      currentPath = path;
-      pathPillEl.textContent = path;
-      document.getElementById('remoteDir').value = path;
-      setCurrentTargetIcon(iconCache[trimSlash(path) + '/icon0.png'] || null);
       var items = [];
       try { items = JSON.parse(jsonStr); } catch (e) {}
-      items.sort(function(a, b) { return (b.isDir - a.isDir) || a.name.localeCompare(b.name); });
-      listedFolders = [];
-      browserEl.innerHTML = '';
-      var clean = [];
+      var dirs = [];
       for (var i = 0; i < items.length; i++) {
-        if (items[i].name !== '.' && items[i].name !== '..') clean.push(items[i]);
-      }
-      if (!clean.length) {
-        browserEl.innerHTML = '<div class="entry" style="color:#9ca3af; font-size:13px;">(empty folder)</div>';
-        return log('Listed ' + path + ' (0 items)');
-      }
-      for (var j = 0; j < clean.length; j++) {
-        (function(item) {
-          var next = (path === '/' ? '' : path) + '/' + item.name;
-          var iconPath = trimSlash(next) + '/icon0.png';
-          var row = document.createElement('div');
-          row.className = 'entry';
-          var img = document.createElement('img');
-          img.className = 'thumb';
-          img.setAttribute('data-icon-path', iconPath);
-          img.style.display = 'none';
-          var ph = document.createElement('div');
-          ph.className = 'thumb';
-          ph.textContent = item.isDir ? 'DIR' : 'FILE';
-          if (item.isDir) {
-            listedFolders.push(next);
-            if (iconCache[iconPath]) { img.src = iconCache[iconPath]; img.style.display = 'block'; ph.style.display = 'none'; }
-          }
-          var meta = document.createElement('div');
-          meta.className = 'entry-meta';
-          var name = document.createElement('div');
-          name.className = 'entry-name' + (item.isDir ? ' dir' : '');
-          name.textContent = item.name;
-          var sub = document.createElement('div');
-          sub.className = 'entry-sub';
-          sub.textContent = item.isDir ? 'Folder - tap to open' : (item.size ? (item.size / 1024).toFixed(1) + ' KB' : 'File');
-          meta.appendChild(name); meta.appendChild(sub);
-          row.appendChild(img); row.appendChild(ph); row.appendChild(meta);
-          row.onclick = function() {
-            if (item.isDir) return browse(next);
-            document.getElementById('remoteDir').value = path;
-            log('Selected folder: ' + path);
-            if (item.name === 'icon0.png') requestIcon(trimSlash(path) + '/icon0.png');
-          };
-          browserEl.appendChild(row);
-        })(clean[j]);
-      }
-      for (var k = 0; k < clean.length; k++) {
-        if (!clean[k].isDir && clean[k].name === 'icon0.png') {
-          requestIcon(trimSlash(path) + '/icon0.png');
-          break;
+        if (items[i].isDir && items[i].name !== '.' && items[i].name !== '..') {
+          dirs.push(items[i].name);
         }
       }
-      log('Listed ' + path + ' (' + clean.length + ' items)');
+      dirs.sort(function(a, b) { return a.localeCompare(b); });
+      games = dirs;
+      if (!selectedTitleId && games.length) {
+        selectGame(games[0]);
+      }
+      renderGames();
+      setStatus('Loaded ' + games.length + ' games. Fetching icons...');
+      for (var j = 0; j < games.length; j++) {
+        (function(titleId, delay) {
+          setTimeout(function() { requestIcon(iconPathFor(titleId)); }, delay);
+        })(games[j], j * 120);
+      }
     };
 
     window.onFtpUploadDone = function(remotePath, msg) {
-      log(msg + ': ' + remotePath);
       delete iconCache[remotePath];
       requestIcon(remotePath);
+      setStatus((msg || 'Updated') + ' · ' + (selectedTitleId || remotePath));
     };
-    window.onFtpError = function(fn, msg) { log('Error in ' + fn + ': ' + msg); };
+
+    window.onFtpError = function(fn, msg) {
+      setStatus(msg || ('Error in ' + fn));
+    };
+
+    loadSavedConn();
+    if (window.AndroidFtp && window.AndroidFtp.listDir) {
+      setTimeout(loadGames, 250);
+    }
   </script>
 </body>
 </html>
