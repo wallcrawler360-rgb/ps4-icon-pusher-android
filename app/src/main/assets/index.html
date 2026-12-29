@@ -538,11 +538,26 @@
     window.onFtpError = function(fn, msg) {
       setStatus(msg || ('Error in ' + fn));
     };
+function pushPic1() {
+  const file = document.getElementById("pic1Input").files[0];
+  const host = document.getElementById("ftpHost").value.trim();
+  const port = parseInt(document.getElementById("ftpPort").value, 10) || 2121;
+  const titleId = document.getElementById("titleId").value.trim();
+  if (!file || !titleId) return;
 
+  const reader = new FileReader();
+  reader.onload = () => {
+    const base64 = reader.result.split(",")[1];
+    window.AndroidFtp.uploadPic1FromBase64(host, port, titleId, base64);
+  };
+  reader.readAsDataURL(file);
+}
     loadSavedConn();
     if (window.AndroidFtp && window.AndroidFtp.listDir) {
       setTimeout(loadGames, 250);
     }
   </script>
+  <input type="file" id="pic1Input" accept="image/*" />
+<button type="button" onclick="pushPic1()">Push Pic1</button>
 </body>
 </html>
