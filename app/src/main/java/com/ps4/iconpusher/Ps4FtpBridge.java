@@ -226,7 +226,52 @@ public class Ps4FtpBridge {
             }
         });
     }
+    @android.webkit.JavascriptInterface
+    public void uploadPic1FromBase64(String host, int port, String titleId, String base64Image) {
+        new Thread(() -> {
+            org.apache.commons.net.ftp.FTPClient ftp = new org.apache.commons.net.ftp.FTPClient();
+            String remoteDir = "/user/appmeta/" + titleId;
+            try {
+                byte[] raw = android.util.Base64.decode(base64Image, android.util.Base64.DEFAULT);
+                java.io.File srcFile = new java.io.File(activity.getCacheDir(), "pic1_src.bin");
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(srcFile)) {
+                    fos.write(raw);
+                }
 
+                Pic1Processor.Pic1Files pic1 =
+                        Pic1Processor.preparePic1(activity, android.net.Uri.fromFile(srcFile));
+
+                ftp.connect(host, port);
+                ftp.login("anonymous", "");
+                ftp.enterLocalPassiveMode();
+                ftp.setFileType(org.apache.commons.net.ftp.FTP.BINARY_FILE_TYPE);
+
+                boolean okPng;
+                try (java.io.InputStream in = new java.io.FileInputStream(pic1.pngFile)) {
+                    okPng = ftp.storeFile(remoteDir + "/pic1.png", in);
+                }
+
+                boolean okDds;
+                try (java.io.InputStream in = new java.io.FileInputStream(pic1.ddsFile)) {
+                    okDds = ftp.storeFile(remoteDir + "/pic1.dds", in);
+                }
+
+                ftp.logout();
+
+                if (okPng && okDds) {
+                    sendToJs("onFtpUploadDone", remoteDir, "Uploaded PIC1 PNG + DDS");
+                } else {
+                    sendToJsError("uploadPic1", ftp.getReplyString());
+                }
+            } catch (Exception e) {
+                sendToJsError("uploadPic1", e.getMessage());
+            } finally {
+                try {
+                    if (ftp.isConnected()) ftp.disconnect();
+                } catch (Exception ignored) {}
+            }
+        }).start();
+    }
     private void sendToJs(String fn, String arg1, String arg2) {
         String js = String.format(
             "window.%s && window.%s(%s, %s);",
